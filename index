@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Umbral de luz difusa: materia continua</title>
+  <!-- Tipografía Alegreya Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <!-- Librería p5.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
+</head>
+<body>
+
+  <!-- Capa atmosférica de luz difusa -->
+  <div id="atmosfera-fondo"></div>
+
+  <main class="contenedor-principal">
+    
+    <!-- Encabezado -->
+    <header class="encabezado">
+      <p class="etiqueta-taller">Taller de Diseño · Estudio de Luz y Materia</p>
+      <h1>Umbral de luz difusa: materia continua</h1>
+    </header>
+
+    <!-- Módulo Interactivo Central (Esquema Desplegable) -->
+    <section class="visor-interactivo" aria-label="Esquema interactivo de despliegue">
+      <div class="barra-estado">
+        <span id="nombre-momento">I. Cielo cubierto · Masa gris atmosférica</span>
+        <span id="porcentaje-despliegue">0% desplegado</span>
+      </div>
+
+      <!-- Contenedor donde p5.js dibuja el esquema articulado -->
+      <div id="canvas-container" title="Arrastra horizontalmente o usa el control inferior para desplegar la estructura"></div>
+
+      <!-- Controles de manipulación -->
+      <div class="controles-despliegue">
+        <label for="slider-despliegue" class="instruccion-uso">
+          Arrastra sobre el esquema o desliza para manipular el despliegue:
+        </label>
+        <input type="range" id="slider-despliegue" min="0" max="100" value="0" step="0.5">
+        
+        <div class="botones-momentos">
+          <button type="button" data-valor="0" class="activo">I. Cielo</button>
+          <button type="button" data-valor="25">II. Tránsito</button>
+          <button type="button" data-valor="50">III. Mar</button>
+          <button type="button" data-valor="75">IV. Arena húmeda</button>
+          <button type="button" data-valor="100">V. Claridad</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sección Editorial: Fundamento -->
+    <section class="contenido-editorial">
+      <article class="columna-fundamento">
+        <h2>Fundamento</h2>
+        <p>La nubosidad suaviza los límites de las sombras, y la luz pierde dirección definida para extenderse sobre las superficies. Ya no hay un foco que ordene lo iluminado y lo oscuro: la claridad baja pareja desde un cielo cubierto, sin proyectar bordes, y todo lo que alcanza se vuelve más cercano en valor. El contraste entre zonas iluminadas y zonas oscuras disminuye, y el paisaje deja de organizarse por oposiciones para percibirse como un campo continuo, donde las diferencias aparecen por gradación.</p>
+
+        <p>El cielo y el mar comparten una misma luz. El cielo, cargado de nubes, es una masa gris de espesor atmosférico que descansa sobre el horizonte. El mar recoge esa claridad y la devuelve apagada: su superficie se vuelve plomiza, de un gris verdoso y frío, con un brillo mate que no refleja el cielo como un espejo, sino que lo prolonga. Sobre ella aparecen brillos fragmentados, destellos breves y dispersos que interrumpen apenas la superficie y revelan la luz que la nubosidad deja pasar. Entre cielo y mar el horizonte se borra; no hay línea que los separe, solo un tránsito de densidades donde el aire se espesa hacia el agua y el agua se aligera hacia el aire, atravesados por la humedad, la bruma y el movimiento lento de la superficie.</p>
+
+        <p>En la arena, en cambio, se concentra la mayor luz del paisaje. Es allí donde se observa más brillo y más claridad: la superficie recibe la luz difusa del cielo y la devuelve ampliada, como si el borde de la tierra fuera la zona más abierta y luminosa de todo el conjunto. Húmeda y compacta, no ofrece destellos intensos sino brillos sutiles, tenues y dispersos, que aparecen donde el agua deja una película fina sobre el grano y la luz se apoya apenas en ella. Su color cambia de manera gradual: un ocre amarillento, cálido y más claro en la franja seca, se enfría y se oscurece hacia la zona mojada, donde adquiere tonos pardos, grises y violáceos, más densos y profundos. La humedad satura el pigmento natural de la arena y reduce su reflectancia; el cambio cromático no ocurre por cortes, sino por un avance lento de la humedad, que va transformando el color sin dejar un límite preciso.</p>
+
+        <p>En la propuesta formal se busca presentar una unión, una transición gradual de luminosidades. El paso del cielo al mar y del mar a la arena no se resuelve por cortes, sino por un tránsito de valores que se encadenan unos a otros, de modo que la mirada recorre el conjunto sin encontrar un límite definitivo. Los brillos fragmentados sobre el mar y las variaciones cromáticas de la arena, que transitan del ocre claro a los grises y violáceos más profundos, buscan recoger la continuidad del paisaje a través de cambios de luz. La propuesta no pretende fijar elementos separados, sino hacer visible cómo una misma luminosidad se transforma al atravesar cada materia.</p>
+
+        <p>Así, en el umbral entre tierra, agua y cielo, la luz acompaña, suaviza y une. Frente a la gravedad del cielo cubierto y la opacidad del mar, la arena se abre como el lugar donde la claridad se acumula y se hace visible. La mirada se detiene en lo mínimo: un brillo apenas perceptible sobre la arena mojada, un gris que cambia de temperatura, una claridad que se extiende sin origen. Lo observado es una materia continua, hecha de agua, humedad, grano y luz difusa, donde cada elemento parece derivar del anterior y ninguno se impone sobre los demás.</p>
+      </article>
+    </section>
+
+  </main>
+
+  <script src="sketch.js"></script>
+</body>
+</html>
