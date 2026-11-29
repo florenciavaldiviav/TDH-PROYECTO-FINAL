@@ -7,8 +7,222 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
+  <style>
+    :root {
+      --bg-actual: #5a6068;
+      --texto-actual: #f2f3f5;
+      --texto-secundario: rgba(242, 243, 245, 0.78);
+      --borde-suave: rgba(255, 255, 255, 0.22);
+      --superficie-panel: rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Alegreya Sans', sans-serif;
+      background-color: var(--bg-actual);
+      color: var(--texto-actual);
+      line-height: 1.7;
+      font-size: 18.5px;
+      min-height: 100vh;
+      transition: color 0.35s ease;
+      overflow-x: hidden;
+    }
+
+    #atmosfera-fondo {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: radial-gradient(circle at 50% 25%, rgba(255, 255, 255, 0.14), transparent 70%);
+      pointer-events: none;
+    }
+
+    .contenedor-principal {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 3rem 1.75rem 5.5rem;
+    }
+
+    .encabezado {
+      margin-bottom: 2rem;
+      border-bottom: 1px solid var(--borde-suave);
+      padding-bottom: 1.25rem;
+    }
+
+    .etiqueta-taller {
+      font-size: 0.9rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--texto-secundario);
+      margin-bottom: 0.35rem;
+    }
+
+    .encabezado h1 {
+      font-size: clamp(2rem, 4vw, 2.9rem);
+      font-weight: 500;
+      line-height: 1.15;
+    }
+
+    .visor-interactivo {
+      background: var(--superficie-panel);
+      border: 1px solid var(--borde-suave);
+      border-radius: 14px;
+      padding: 1.25rem;
+      backdrop-filter: blur(8px);
+      margin-bottom: 3.5rem;
+    }
+
+    .barra-estado {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 0.95rem;
+      color: var(--texto-secundario);
+      margin-bottom: 0.75rem;
+      padding: 0 0.25rem;
+    }
+
+    .caja-canvas {
+      width: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+      background: rgba(0, 0, 0, 0.08);
+    }
+
+    #canvas-container {
+      height: 410px;
+      cursor: grab;
+    }
+
+    #canvas-container:active {
+      cursor: grabbing;
+    }
+
+    #canvas-maqueta-container {
+      height: 680px;
+      cursor: ns-resize;
+    }
+
+    .controles-despliegue {
+      margin-top: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .fila-control-maqueta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .toggle-cursor {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.92rem;
+      color: var(--texto-secundario);
+      cursor: pointer;
+    }
+
+    .toggle-cursor input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .instruccion-uso {
+      font-size: 0.92rem;
+      color: var(--texto-secundario);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--borde-suave);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: currentColor;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      cursor: pointer;
+    }
+
+    .botones-momentos {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.25rem;
+    }
+
+    .botones-momentos button {
+      font-family: 'Alegreya Sans', sans-serif;
+      font-size: 0.92rem;
+      padding: 0.4rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid var(--borde-suave);
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      transition: background 0.25s ease;
+    }
+
+    .botones-momentos button:hover,
+    .botones-momentos button.activo {
+      background: var(--borde-suave);
+      font-weight: 500;
+    }
+
+    .contenido-editorial {
+      max-width: 74ch;
+      margin-bottom: 4rem;
+    }
+
+    .columna-fundamento h2,
+    .encabezado-seccion-maqueta h2 {
+      font-size: 1.55rem;
+      font-weight: 500;
+      margin-bottom: 1.15rem;
+      border-bottom: 1px solid var(--borde-suave);
+      padding-bottom: 0.45rem;
+    }
+
+    .columna-fundamento p {
+      margin-bottom: 1.25rem;
+      text-align: left;
+    }
+
+    .encabezado-seccion-maqueta p {
+      max-width: 72ch;
+      color: var(--texto-secundario);
+      margin-bottom: 1.35rem;
+      font-size: 1rem;
+    }
+
+    @media (max-width: 720px) {
+      #canvas-container { height: 340px; }
+      #canvas-maqueta-container { height: 540px; }
+    }
+  </style>
 </head>
 <body>
 
@@ -16,24 +230,23 @@
 
   <main class="contenedor-principal">
     
-    <!-- Encabezado -->
     <header class="encabezado">
       <p class="etiqueta-taller">Taller de Diseño · Estudio de Luz y Materia</p>
       <h1>Umbral de luz difusa: materia continua</h1>
     </header>
 
-    <!-- Módulo 1: Esquema Atmosférico y Gradación Lumínica -->
+    <!-- VISOR 1: Gradación lumínica y atmosférica -->
     <section class="visor-interactivo" aria-label="Esquema atmosférico de gradación lumínica">
       <div class="barra-estado">
         <span id="nombre-momento">I. Cielo cubierto · Masa gris atmosférica</span>
         <span id="porcentaje-despliegue">0% desplegado</span>
       </div>
 
-      <div id="canvas-container" title="Arrastra horizontalmente o usa el control inferior para desplegar la atmósfera"></div>
+      <div id="canvas-container" class="caja-canvas"></div>
 
       <div class="controles-despliegue">
         <label for="slider-despliegue" class="instruccion-uso">
-          Arrastra sobre el esquema o desliza para recorrer la gradación de luz:
+          Arrastra horizontalmente sobre el esquema o desliza para recorrer la gradación de luz:
         </label>
         <input type="range" id="slider-despliegue" min="0" max="100" value="0" step="0.5">
         
@@ -47,7 +260,7 @@
       </div>
     </section>
 
-    <!-- Sección Editorial: Fundamento -->
+    <!-- FUNDAMENTO -->
     <section class="contenido-editorial">
       <article class="columna-fundamento">
         <h2>Fundamento</h2>
@@ -63,20 +276,20 @@
       </article>
     </section>
 
-    <!-- Módulo 2: Despliegue Estructural Isométrico de la Maqueta -->
+    <!-- VISOR 2: Maqueta articulada vertical de 6 bandejas -->
     <section class="visor-maqueta-seccion" aria-label="Despliegue interactivo de la maqueta física">
       <div class="encabezado-seccion-maqueta">
         <h2>Despliegue constructivo de la maqueta</h2>
-        <p>Desplaza el cursor horizontalmente sobre la maqueta (o arrastra) para abrir cada sección articulada: pliegues modulares en rombo, paneles ondulados encastrados y alas luminosas de papel diamante.</p>
+        <p>Desplaza el cursor de arriba hacia abajo sobre la maqueta (o usa el deslizador) para abrir secuencialmente las 6 bandejas articuladas: primero hacia arriba revelando las ondas en papel diamante y los rombos grises/azules, y luego hacia abajo desplegando la trama circular amarilla y dorada.</p>
       </div>
 
-      <div class="visor-interactivo visor-estructural">
+      <div class="visor-interactivo">
         <div class="barra-estado">
-          <span id="estado-pieza-maqueta">Sección 1 · Cuerpo plegado cerrado (cartulina gris)</span>
+          <span id="estado-pieza-maqueta">Estado cerrado · Arriba: Sec. 1 (Ondas diamante) · Abajo: Sec. 6 (Trama dorada)</span>
           <span id="porcentaje-maqueta">Apertura: 0%</span>
         </div>
 
-        <div id="canvas-maqueta-container" title="Mueve el cursor de izquierda a derecha sobre la maqueta para desplegar sus piezas"></div>
+        <div id="canvas-maqueta-container" class="caja-canvas"></div>
 
         <div class="controles-despliegue">
           <div class="fila-control-maqueta">
@@ -93,6 +306,507 @@
 
   </main>
 
-  <script src="sketch.js"></script>
-</body>
-</html>
+  <script>
+    function lerp(a, b, t) { return a + (b - a) * t; }
+    function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+    function mapRange(v, inMin, inMax, outMin, outMax) {
+      return outMin + ((v - inMin) / (inMax - inMin)) * (outMax - outMin);
+    }
+    function mixColor(c1, c2, t, alpha) {
+      const r = Math.round(lerp(c1[0], c2[0], t));
+      const g = Math.round(lerp(c1[1], c2[1], t));
+      const b = Math.round(lerp(c1[2], c2[2], t));
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    // ------------------------------------------------------------------------
+    // VISOR 1: Esquema atmosférico y gradación lumínica
+    // ------------------------------------------------------------------------
+    (function iniciarVisorAtmosferico() {
+      const contenedor = document.getElementById('canvas-container');
+      const sliderEl = document.getElementById('slider-despliegue');
+      const etiquetaMomentoEl = document.getElementById('nombre-momento');
+      const porcentajeEl = document.getElementById('porcentaje-despliegue');
+      const botonesEl = document.querySelectorAll('.botones-momentos button');
+
+      const canvas = document.createElement('canvas');
+      canvas.style.width = '100%';
+      canvas.style.height = '100%';
+      canvas.style.display = 'block';
+      contenedor.appendChild(canvas);
+      const ctx = canvas.getContext('2d');
+
+      let width = 800, height = 410;
+      let progreso = 0, objetivo = 0;
+      let arrastrando = false, xAnterior = 0;
+
+      const ETAPAS = [
+        { t: 0.0,  bg: [90, 96, 104],   texto: [242, 243, 245], etiqueta: 'I. Cielo cubierto · Masa gris atmosférica' },
+        { t: 0.25, bg: [105, 121, 126], texto: [242, 244, 244], etiqueta: 'II. Tránsito de densidades · Horizonte borrado' },
+        { t: 0.50, bg: [125, 143, 147], texto: [246, 247, 246], etiqueta: 'III. Superficie del mar · Brillos fragmentados' },
+        { t: 0.75, bg: [158, 148, 152], texto: [42, 39, 43],    etiqueta: 'IV. Arena húmeda · Saturación pardo-violácea' },
+        { t: 1.0,  bg: [240, 230, 206], texto: [44, 40, 34],    etiqueta: 'V. Arena seca · Claridad extendida y luz difusa' }
+      ];
+
+      function ajustarTamano() {
+        const rect = contenedor.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        width = rect.width || 800;
+        height = rect.height || 410;
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', ajustarTamano);
+      ajustarTamano();
+
+      sliderEl.addEventListener('input', (e) => {
+        objetivo = parseFloat(e.target.value) / 100;
+        actualizarBotones(e.target.value);
+      });
+
+      botonesEl.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = parseFloat(btn.getAttribute('data-valor'));
+          objetivo = val / 100;
+          sliderEl.value = val;
+          actualizarBotones(val);
+        });
+      });
+
+      canvas.addEventListener('pointerdown', (e) => {
+        arrastrando = true;
+        xAnterior = e.clientX;
+        canvas.setPointerCapture(e.pointerId);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!arrastrando) return;
+        const delta = (e.clientX - xAnterior) / (width * 0.65);
+        objetivo = clamp(objetivo + delta, 0, 1);
+        xAnterior = e.clientX;
+        const pct = Math.round(objetivo * 100);
+        sliderEl.value = pct;
+        actualizarBotones(pct);
+      });
+
+      canvas.addEventListener('pointerup', () => { arrastrando = false; });
+
+      function actualizarBotones(valorPct) {
+        botonesEl.forEach((btn) => {
+          const valBtn = parseFloat(btn.getAttribute('data-valor'));
+          btn.classList.toggle('activo', Math.abs(valBtn - valorPct) <= 12);
+        });
+      }
+
+      function actualizarAtmosfera(prog) {
+        let inicio = ETAPAS[0], fin = ETAPAS[ETAPAS.length - 1];
+        for (let i = 0; i < ETAPAS.length - 1; i++) {
+          if (prog >= ETAPAS[i].t && prog <= ETAPAS[i + 1].t) {
+            inicio = ETAPAS[i]; fin = ETAPAS[i + 1]; break;
+          }
+        }
+        const f = clamp((prog - inicio.t) / (fin.t - inicio.t || 1), 0, 1);
+        const rBg = Math.round(lerp(inicio.bg[0], fin.bg[0], f));
+        const gBg = Math.round(lerp(inicio.bg[1], fin.bg[1], f));
+        const bBg = Math.round(lerp(inicio.bg[2], fin.bg[2], f));
+        const rTxt = Math.round(lerp(inicio.texto[0], fin.texto[0], f));
+        const gTxt = Math.round(lerp(inicio.texto[1], fin.texto[1], f));
+        const bTxt = Math.round(lerp(inicio.texto[2], fin.texto[2], f));
+
+        document.documentElement.style.setProperty('--bg-actual', `rgb(${rBg}, ${gBg}, ${bBg})`);
+        document.documentElement.style.setProperty('--texto-actual', `rgb(${rTxt}, ${gTxt}, ${bTxt})`);
+        document.documentElement.style.setProperty('--texto-secundario', `rgba(${rTxt}, ${gTxt}, ${bTxt}, 0.78)`);
+        document.documentElement.style.setProperty('--borde-suave', `rgba(${rTxt}, ${gTxt}, ${bTxt}, 0.22)`);
+        document.documentElement.style.setProperty('--superficie-panel', `rgba(${rTxt}, ${gTxt}, ${bTxt}, 0.08)`);
+
+        const cercana = ETAPAS.reduce((p, c) => Math.abs(c.t - prog) < Math.abs(p.t - prog) ? c : p);
+        etiquetaMomentoEl.textContent = cercana.etiqueta;
+        porcentajeEl.textContent = `${Math.round(prog * 100)}% desplegado`;
+      }
+
+      function render() {
+        progreso = lerp(progreso, objetivo, 0.08);
+        actualizarAtmosfera(progreso);
+
+        ctx.clearRect(0, 0, width, height);
+        ctx.save();
+        ctx.translate(width / 2, height / 2 + 10);
+        const escala = Math.min(width / 760, height / 410);
+        ctx.scale(escala, escala);
+
+        const radioMax = lerp(140, 440, progreso);
+        const alphaMax = lerp(0.08, 0.34, progreso);
+        for (let i = 6; i >= 1; i--) {
+          const r = (radioMax * i) / 6;
+          ctx.fillStyle = `rgba(255, 248, 225, ${alphaMax / i})`;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, r * 0.85, r * 0.52, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        const numModulos = 6;
+        const separacion = lerp(24, 92, progreso);
+        const anchoRombo = lerp(46, 74, progreso);
+        const altoRombo = lerp(155, 118, progreso);
+        const despTotal = ((numModulos - 1) * separacion) / 2;
+
+        for (let i = 0; i < numModulos; i++) {
+          const xCentro = i * separacion - despTotal;
+          const yCentro = Math.sin(i * 0.9 + progreso * Math.PI) * lerp(4, 18, progreso);
+          const factorMod = i / (numModulos - 1);
+
+          const colIzq = mixColor([115, 122, 130], [134, 152, 158], clamp(progreso * 1.4 - factorMod * 0.3, 0, 1), 0.88);
+          const colDer = mixColor([142, 148, 155], [184, 173, 168], clamp(progreso * 1.3 + factorMod * 0.2, 0, 1), 0.85);
+
+          ctx.strokeStyle = `rgba(255, 255, 255, ${lerp(0.22, 0.5, progreso)})`;
+          ctx.lineWidth = 1.1;
+
+          ctx.fillStyle = colIzq;
+          ctx.beginPath();
+          ctx.moveTo(xCentro, yCentro - altoRombo / 2);
+          ctx.lineTo(xCentro - anchoRombo / 2, yCentro);
+          ctx.lineTo(xCentro, yCentro + altoRombo / 2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = colDer;
+          ctx.beginPath();
+          ctx.moveTo(xCentro, yCentro - altoRombo / 2);
+          ctx.lineTo(xCentro + anchoRombo / 2, yCentro);
+          ctx.lineTo(xCentro, yCentro + altoRombo / 2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        const visOndas = clamp(mapRange(progreso, 0.15, 0.7, 0, 1), 0, 1);
+        if (visOndas > 0.01) {
+          const ampX = lerp(90, 275, progreso);
+          for (let c = 0; c < 3; c++) {
+            const yOff = (c - 1) * lerp(14, 28, progreso);
+            ctx.strokeStyle = `rgba(235, 242, 240, ${visOndas * lerp(0.38, 0.65, c / 3)})`;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            for (let x = -ampX; x <= ampX; x += 8) {
+              const ampY = lerp(6, 22, progreso) * Math.cos((x / ampX) * (Math.PI / 2));
+              const y = yOff + Math.sin(x * (0.032 + c * 0.004) + c * 1.1 + progreso * 2.5) * ampY;
+              if (x === -ampX) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+          }
+        }
+
+        const aperturaLuz = clamp(mapRange(progreso, 0.45, 1.0, 0, 1), 0, 1);
+        if (aperturaLuz > 0.01) {
+          const posiciones = [-185, -92, 0, 92, 185];
+          for (let i = 0; i < posiciones.length; i++) {
+            const x = posiciones[i] * lerp(0.4, 1.05, aperturaLuz);
+            const y = (i % 2 === 0 ? -1 : 1) * lerp(0, 16, aperturaLuz);
+            const r = lerp(5, 18, aperturaLuz) * (i === 2 ? 1.25 : 0.92);
+
+            ctx.fillStyle = `rgba(236, 206, 126, ${aperturaLuz * 0.85})`;
+            ctx.beginPath();
+            ctx.arc(x, y, r * 0.75, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = `rgba(255, 253, 245, ${aperturaLuz * 0.95})`;
+            ctx.beginPath();
+            ctx.arc(x, y, r * 0.34, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+        requestAnimationFrame(render);
+      }
+      requestAnimationFrame(render);
+    })();
+
+    // ------------------------------------------------------------------------
+    // VISOR 2: Maqueta articulada vertical de 6 bandejas (idéntica al video)
+    // ------------------------------------------------------------------------
+    (function iniciarVisorMaquetaFisica() {
+      const contenedor = document.getElementById('canvas-maqueta-container');
+      const sliderMaqueta = document.getElementById('slider-maqueta');
+      const estadoPiezaEl = document.getElementById('estado-pieza-maqueta');
+      const pctMaquetaEl = document.getElementById('porcentaje-maqueta');
+      const checkCursorEl = document.getElementById('modo-cursor-maqueta');
+
+      const canvas = document.createElement('canvas');
+      canvas.style.width = '100%';
+      canvas.style.height = '100%';
+      canvas.style.display = 'block';
+      contenedor.appendChild(canvas);
+      const ctx = canvas.getContext('2d');
+
+      let width = 800, height = 680;
+      let apertura = 0, objetivoApertura = 0;
+      let arrastrandoManual = false, yPrevio = 0;
+
+      function ajustarTamano() {
+        const rect = contenedor.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        width = rect.width || 800;
+        height = rect.height || 680;
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', ajustarTamano);
+      ajustarTamano();
+
+      sliderMaqueta.addEventListener('input', (e) => {
+        objetivoApertura = parseFloat(e.target.value) / 100;
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const my = e.clientY - rect.top;
+
+        if (checkCursorEl.checked) {
+          const margen = height * 0.08;
+          objetivoApertura = clamp((my - margen) / (height - margen * 2), 0, 1);
+          sliderMaqueta.value = Math.round(objetivoApertura * 100);
+        } else if (arrastrandoManual) {
+          const delta = (e.clientY - yPrevio) / (height * 0.65);
+          objetivoApertura = clamp(objetivoApertura + delta, 0, 1);
+          yPrevio = e.clientY;
+          sliderMaqueta.value = Math.round(objetivoApertura * 100);
+        }
+      });
+
+      canvas.addEventListener('pointerdown', (e) => { arrastrandoManual = true; yPrevio = e.clientY; });
+      canvas.addEventListener('pointerup', () => { arrastrandoManual = false; });
+      canvas.addEventListener('pointerleave', () => { arrastrandoManual = false; });
+
+      function dibujarMarcoBandeja(ctx, w, h, colorFondo, bordeExterior = '#eff1f3') {
+        ctx.fillStyle = 'rgba(20, 24, 28, 0.24)';
+        ctx.fillRect(-w / 2 + 4, -h / 2 + 5, w, h);
+
+        ctx.fillStyle = bordeExterior;
+        ctx.strokeStyle = 'rgba(85, 90, 98, 0.55)';
+        ctx.lineWidth = 1;
+        ctx.fillRect(-w / 2, -h / 2, w, h);
+        ctx.strokeRect(-w / 2, -h / 2, w, h);
+
+        const pad = 5;
+        ctx.fillStyle = colorFondo;
+        ctx.fillRect(-w / 2 + pad, -h / 2 + pad, w - pad * 2, h - pad * 2);
+
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.14)';
+        ctx.strokeRect(-w / 2 + pad, -h / 2 + pad, w - pad * 2, h - pad * 2);
+      }
+
+      // SECCIÓN 1: Ondas en papel diamante + pestaña triangular azul oscuro arriba
+      function dibujarSeccion1_Ondas(ctx, w, h, mostrarPestana) {
+        if (mostrarPestana) {
+          ctx.fillStyle = '#141e30';
+          ctx.beginPath();
+          ctx.moveTo(-14, -h / 2);
+          ctx.lineTo(0, -h / 2 - 15);
+          ctx.lineTo(14, -h / 2);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        dibujarMarcoBandeja(ctx, w, h, '#e5e8eb', '#f5f6f8');
+        const pad = 6, iw = w - pad * 2, ih = h - pad * 2;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(-iw / 2, -ih / 2, iw, ih);
+        ctx.clip();
+
+        ctx.fillStyle = '#a4acb4';
+        ctx.beginPath();
+        ctx.moveTo(-iw / 2, ih / 2);
+        ctx.lineTo(-iw / 2, ih * 0.08);
+        for (let x = -iw / 2; x <= iw / 2; x += 6) {
+          ctx.lineTo(x, ih * 0.08 + Math.sin(x * 0.045) * 7 + Math.cos(x * 0.02) * 5);
+        }
+        ctx.lineTo(iw / 2, ih / 2);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(233, 237, 241, 0.78)';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+        ctx.beginPath();
+        ctx.moveTo(-iw / 2, ih / 2);
+        ctx.lineTo(-iw / 2, -ih * 0.05);
+        for (let x = -iw / 2; x <= iw / 2; x += 6) {
+          ctx.lineTo(x, -ih * 0.05 + Math.sin(x * 0.04 + 1.3) * 8);
+        }
+        ctx.lineTo(iw / 2, ih / 2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(247, 249, 251, 0.86)';
+        ctx.beginPath();
+        ctx.moveTo(-iw / 2, ih / 2);
+        ctx.lineTo(-iw / 2, -ih * 0.18);
+        for (let x = -iw / 2; x <= iw / 2; x += 6) {
+          ctx.lineTo(x, -ih * 0.18 + Math.cos(x * 0.038) * 7);
+        }
+        ctx.lineTo(iw / 2, ih / 2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function dibujarRombo3D(ctx, cx, cy, rw, rh, colArriba, colAbajo) {
+        ctx.fillStyle = colArriba;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - rh / 2);
+        ctx.lineTo(cx + rw / 2, cy);
+        ctx.lineTo(cx - rw / 2, cy);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = colAbajo;
+        ctx.beginPath();
+        ctx.moveTo(cx - rw / 2, cy);
+        ctx.lineTo(cx + rw / 2, cy);
+        ctx.lineTo(cx, cy + rh / 2);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+        ctx.lineWidth = 0.7;
+        ctx.beginPath();
+        ctx.moveTo(cx - rw / 2, cy);
+        ctx.lineTo(cx + rw / 2, cy);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(65, 70, 78, 0.35)';
+        ctx.lineWidth = 0.6;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - rh / 2);
+        ctx.lineTo(cx + rw / 2, cy);
+        ctx.lineTo(cx, cy + rh / 2);
+        ctx.lineTo(cx - rw / 2, cy);
+        ctx.closePath();
+        ctx.stroke();
+      }
+
+      // SECCIÓN 2: Rombos grises y blancos sobre base celeste pálido
+      function dibujarSeccion2_RombosGrises(ctx, w, h) {
+        dibujarMarcoBandeja(ctx, w, h, '#dce8ec', '#f5f6f8');
+        const sx = w / 160, sy = h / 110;
+        const rw = 24 * sx, rh = 24 * sy;
+        const rombos = [
+          { x: -54, y: 34, c1: '#8f8986', c2: '#736d6a' },
+          { x: -30, y: 34, c1: '#b5aeaa', c2: '#968f8b' },
+          { x: -6,  y: 34, c1: '#eef0f2', c2: '#d2d6da' },
+          { x: 18,  y: 34, c1: '#b4aca8', c2: '#958d89' },
+          { x: -42, y: 21, c1: '#c6c8cc', c2: '#a4a7ac' },
+          { x: -18, y: 21, c1: '#e8eaed', c2: '#c9cdd2' },
+          { x: 6,   y: 21, c1: '#b2aba7', c2: '#938c88' },
+          { x: -54, y: 8,  c1: '#9b9592', c2: '#7e7875' },
+          { x: -30, y: 8,  c1: '#d2d5d9', c2: '#b2b6bb' },
+          { x: -6,  y: 8,  c1: '#b6afac', c2: '#968f8c' },
+          { x: -42, y: -6, c1: '#86807d', c2: '#6b6562' },
+          { x: -18, y: -6, c1: '#b5aeaa', c2: '#968f8b' },
+          { x: 24,  y: 2,  c1: '#aca4a0', c2: '#8e8682' },
+          { x: 28,  y: 26, c1: '#9f9894', c2: '#827b77' },
+          { x: 52,  y: -14, c1: '#c5c8cc', c2: '#a4a8ad' },
+          { x: 56,  y: 22, c1: '#eff1f3', c2: '#d3d7dc' }
+        ];
+        rombos.forEach((r) => dibujarRombo3D(ctx, r.x * sx, r.y * sy, rw, rh, r.c1, r.c2));
+      }
+
+      // SECCIÓN 3: Rombos azules metálicos, marino y grises en grilla blanca
+      function dibujarSeccion3_RombosAzules(ctx, w, h) {
+        dibujarMarcoBandeja(ctx, w, h, '#f2f3f5', '#ffffff');
+        const sx = w / 160, sy = h / 110;
+        const rw = 23 * sx, rh = 23 * sy;
+        const piezas = [
+          { x: -50, y: -32, c1: '#2382e0', c2: '#134c8a' },
+          { x: 0,   y: -32, c1: '#b7aea7', c2: '#988e87' },
+          { x: 46,  y: -32, c1: '#2a5696', c2: '#193766' },
+          { x: -25, y: -10, c1: '#192a44', c2: '#0e192b' },
+          { x: 22,  y: -10, c1: '#1a2b46', c2: '#0f1a2d' },
+          { x: 62,  y: -2,  c1: '#1d6ec9', c2: '#124a8c' },
+          { x: -50, y: 12,  c1: '#2f5387', c2: '#1d365c' },
+          { x: 0,   y: 12,  c1: '#b2a8a0', c2: '#928880' },
+          { x: 46,  y: 12,  c1: '#2c84dc', c2: '#132a4c' },
+          { x: -25, y: 34,  c1: '#182840', c2: '#0d1726' },
+          { x: 22,  y: 34,  c1: '#22599e', c2: '#153a6b' }
+        ];
+        piezas.forEach((p) => dibujarRombo3D(ctx, p.x * sx, p.y * sy, rw, rh, p.c1, p.c2));
+      }
+
+      // SECCIÓN 4: Rombos sobre base oscura gris-pardo
+      function dibujarSeccion4_BaseOscura(ctx, w, h) {
+        dibujarMarcoBandeja(ctx, w, h, '#8e867f', '#dcdad7');
+        const sx = w / 160, sy = h / 110;
+        const rw = 23 * sx, rh = 23 * sy;
+        const piezas = [
+          { x: -48, y: -30, c1: '#25487a', c2: '#183156' },
+          { x: -26, y: -30, c1: '#141e2e', c2: '#0b111b' },
+          { x: 18,  y: -30, c1: '#2468b2', c2: '#174880' },
+          { x: 48,  y: -30, c1: '#244778', c2: '#162f52' },
+          { x: -52, y: 2,   c1: '#9c938c', c2: '#827972' },
+          { x: -22, y: 2,   c1: '#254a80', c2: '#173259' },
+          { x: 0,   y: 2,   c1: '#141f30', c2: '#0b111c' },
+          { x: 32,  y: 2,   c1: '#162234', c2: '#0c131f' },
+          { x: -44, y: 32,  c1: '#131d2c', c2: '#090e17' },
+          { x: -22, y: 32,  c1: '#162336', c2: '#0b121e' },
+          { x: 12,  y: 32,  c1: '#152236', c2: '#0c1524' },
+          { x: 48,  y: 32,  c1: '#9e958e', c2: '#847b74' }
+        ];
+        piezas.forEach((p) => dibujarRombo3D(ctx, p.x * sx, p.y * sy, rw, rh, p.c1, p.c2));
+      }
+
+      function dibujarModuloDobleCirculo(ctx, x, y, r, rot, color, brilloMetalico = false) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        ctx.fillStyle = color;
+        ctx.strokeStyle = 'rgba(145, 118, 42, 0.35)';
+        ctx.lineWidth = 0.65;
+        ctx.beginPath();
+        ctx.arc(0, -r * 0.68, r, 0.35 * Math.PI, 0.65 * Math.PI, true);
+        ctx.arc(0, r * 0.68, r, -0.65 * Math.PI, -0.35 * Math.PI, true);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        if (brilloMetalico) {
+          ctx.fillStyle = 'rgba(255, 250, 215, 0.45)';
+          ctx.beginPath();
+          ctx.ellipse(-r * 0.25, -r * 0.55, r * 0.35, r * 0.55, 0.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // SECCIÓN 5: Tramado luminoso de piezas amarillas y blanco crema
+      function dibujarSeccion5_TramaClara(ctx, w, h) {
+        dibujarMarcoBandeja(ctx, w, h, '#fbf6df', '#ffffff');
+        const pad = 6, iw = w - pad * 2, ih = h - pad * 2;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(-iw / 2, -ih / 2, iw, ih);
+        ctx.clip();
+
+        const cols = [-0.36, -0.18, 0, 0.18, 0.36];
+        const filas = [-0.32, -0.10, 0.12, 0.34];
+        const colores = ['#f9e13b', '#f6f3e4', '#f4c628', '#e5b822', '#fbf8ec', '#b69224'];
+        filas.forEach((fy, rIdx) => {
+          cols.forEach((cx, cIdx) => {
+            const idx = (rIdx * 5 + cIdx * 3) % colores.length;
+            const rot = (cIdx % 2 === 0 ? 0 : Math.PI / 2) + ((rIdx + cIdx) % 3 - 1) * 0.12;
+            dibujarModuloDobleCirculo(ctx, cx * iw, fy * ih, Math.min(iw, ih) * 0.115, rot, colores[idx], idx === 5);
+          });
+        });
+        ctx.restore();
+      }
+
+      // SECCIÓN 6: Tramado denso amarillo/dorado + pestaña redonda crema abajo
+      function dibujarSeccion6_TramaDorada(ctx, w, h, mostrarPestana) {
+        if (mostrarPestana) {
+          ctx.fillStyle = '#f5f2e6';
+          ctx.strokeStyle = 'rgba(130,
