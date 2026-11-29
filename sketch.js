@@ -1,6 +1,6 @@
 // ============================================================================
 // MOTOR GRÁFICO NATIVO (HTML5 CANVAS) - Cero dependencias externas
-// Garantiza renderizado inmediato de ambos esquemas interactivos
+// Reproducción fiel de la maqueta modular de 6 secciones y su despliegue real
 // ============================================================================
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -20,7 +20,6 @@ function iniciarVisorAtmosferico() {
 
   if (!contenedor) return;
 
-  // Crear canvas nativo dentro del contenedor
   contenedor.innerHTML = '';
   const canvas = document.createElement('canvas');
   canvas.style.width = '100%';
@@ -57,7 +56,6 @@ function iniciarVisorAtmosferico() {
   window.addEventListener('resize', ajustarTamano);
   ajustarTamano();
 
-  // Controles UI
   if (sliderEl) {
     sliderEl.addEventListener('input', (e) => {
       objetivo = parseFloat(e.target.value) / 100;
@@ -74,7 +72,6 @@ function iniciarVisorAtmosferico() {
     });
   });
 
-  // Interacción con ratón y pantalla táctil
   canvas.addEventListener('pointerdown', (e) => {
     arrastrando = true;
     xAnterior = e.clientX;
@@ -159,7 +156,7 @@ function iniciarVisorAtmosferico() {
       ctx.fill();
     }
 
-    // 2. Malla de 6 rombos plegables
+    // 2. Malla de rombos
     const numModulos = 6;
     const separacion = lerp(24, 92, progreso);
     const anchoRombo = lerp(46, 74, progreso);
@@ -180,7 +177,6 @@ function iniciarVisorAtmosferico() {
       ctx.strokeStyle = `rgba(255, 255, 255, ${lerp(0.22, 0.5, progreso)})`;
       ctx.lineWidth = 1.1;
 
-      // Cara izquierda
       ctx.fillStyle = colIzq;
       ctx.beginPath();
       ctx.moveTo(xCentro, yCentro - altoRombo / 2);
@@ -190,7 +186,6 @@ function iniciarVisorAtmosferico() {
       ctx.fill();
       ctx.stroke();
 
-      // Cara derecha
       ctx.fillStyle = colDer;
       ctx.beginPath();
       ctx.moveTo(xCentro, yCentro - altoRombo / 2);
@@ -200,7 +195,6 @@ function iniciarVisorAtmosferico() {
       ctx.fill();
       ctx.stroke();
 
-      // Eje central de pliegue
       ctx.strokeStyle = `rgba(255, 255, 255, ${lerp(0.32, 0.65, progreso)})`;
       ctx.beginPath();
       ctx.moveTo(xCentro, yCentro - altoRombo / 2);
@@ -208,7 +202,7 @@ function iniciarVisorAtmosferico() {
       ctx.stroke();
     }
 
-    // 3. Ondas encastradas del mar
+    // 3. Ondas encastradas
     const visOndas = clamp(mapRange(progreso, 0.15, 0.7, 0, 1), 0, 1);
     if (visOndas > 0.01) {
       const ampX = lerp(90, 275, progreso);
@@ -242,7 +236,7 @@ function iniciarVisorAtmosferico() {
       }
     }
 
-    // 4. Módulos circulares luminosos (arena)
+    // 4. Módulos circulares luminosos
     const aperturaLuz = clamp(mapRange(progreso, 0.45, 1.0, 0, 1), 0, 1);
     if (aperturaLuz > 0.01) {
       const posiciones = [-185, -92, 0, 92, 185];
@@ -271,21 +265,6 @@ function iniciarVisorAtmosferico() {
       }
     }
 
-    // 5. Líneas guía técnicas
-    const envergadura = lerp(110, 310, progreso);
-    ctx.strokeStyle = `rgba(255, 255, 255, ${lerp(0.15, 0.38, progreso)})`;
-    ctx.lineWidth = 0.9;
-    ctx.setLineDash([4, 5]);
-    ctx.beginPath();
-    ctx.moveTo(-envergadura, 0);
-    ctx.lineTo(envergadura, 0);
-    ctx.moveTo(-envergadura * 0.85, -95);
-    ctx.lineTo(envergadura * 0.85, -95);
-    ctx.moveTo(-envergadura * 0.85, 95);
-    ctx.lineTo(envergadura * 0.85, 95);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
     ctx.restore();
     requestAnimationFrame(render);
   }
@@ -295,7 +274,12 @@ function iniciarVisorAtmosferico() {
 
 
 // ----------------------------------------------------------------------------
-// VISOR 2: Dibujo constructivo e interacción en perspectiva de la maqueta física
+// VISOR 2: Dibujo exacto de la maqueta de 6 bandejas articuladas y su despliegue
+// Reproduce fielmente los 2 movimientos de apertura del video:
+//   - Fase 1 (0% -> 50%): Despliegue hacia arriba/izquierda de Sec. 1 y Sec. 2,
+//     revelando la Sec. 3 debajo.
+//   - Fase 2 (50% -> 100%): Despliegue hacia abajo/derecha de Sec. 5 y Sec. 6,
+//     revelando la Sec. 4 debajo y dejando las 6 secciones extendidas.
 // ----------------------------------------------------------------------------
 function iniciarVisorMaquetaFisica() {
   const contenedor = document.getElementById('canvas-maqueta-container');
@@ -315,34 +299,19 @@ function iniciarVisorMaquetaFisica() {
   const ctx = canvas.getContext('2d');
 
   let width = 800;
-  let height = 500;
+  let height = 520;
   let apertura = 0;
   let objetivoApertura = 0;
-  let inclinacionVista = 0.40;
   let cursorActivo = false;
   let cursorNormX = 0;
-  let cursorNormY = 0.5;
   let arrastrandoManual = false;
   let xPrevio = 0;
-
-  const PALETA = {
-    grisOscuro: [108, 114, 122],
-    grisMedio: [148, 154, 161],
-    grisClaro: [194, 198, 202],
-    azulModulo: [96, 126, 152],
-    azulClaro: [138, 166, 188],
-    diamante: [244, 242, 234],
-    amarilloOcre: [232, 194, 86],
-    dorado: [214, 168, 62],
-    blancoPuro: [253, 252, 248],
-    arista: [58, 62, 68]
-  };
 
   function ajustarTamano() {
     const rect = contenedor.getBoundingClientRect();
     const dpr = window.devicePixelRatio || 1;
     width = rect.width || 800;
-    height = rect.height || 500;
+    height = rect.height || 520;
     canvas.width = width * dpr;
     canvas.height = height * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -357,348 +326,13 @@ function iniciarVisorMaquetaFisica() {
     });
   }
 
-  // Movimiento continuo del cursor sobre el lienzo
   canvas.addEventListener('pointermove', (e) => {
     const rect = canvas.getBoundingClientRect();
     const mx = e.clientX - rect.left;
-    const my = e.clientY - rect.top;
 
     if (checkCursorEl && checkCursorEl.checked) {
       cursorActivo = true;
-      const margen = width * 0.1;
+      const margen = width * 0.08;
       cursorNormX = clamp((mx - margen) / (width - margen * 2), 0, 1);
-      cursorNormY = clamp(my / height, 0, 1);
       objetivoApertura = cursorNormX;
-      if (sliderMaqueta) sliderMaqueta.value = Math.round(objetivoApertura * 100);
-    } else if (arrastrandoManual) {
-      const delta = (e.clientX - xPrevio) / (width * 0.65);
-      objetivoApertura = clamp(objetivoApertura + delta, 0, 1);
-      xPrevio = e.clientX;
-      if (sliderMaqueta) sliderMaqueta.value = Math.round(objetivoApertura * 100);
-    }
-  });
-
-  canvas.addEventListener('pointerleave', () => {
-    cursorActivo = false;
-    arrastrandoManual = false;
-  });
-
-  canvas.addEventListener('pointerdown', (e) => {
-    arrastrandoManual = true;
-    xPrevio = e.clientX;
-  });
-
-  canvas.addEventListener('pointerup', () => {
-    arrastrandoManual = false;
-  });
-
-  // Proyección isométrica
-  function iso(x, y, z, tilt) {
-    const cosA = 0.866;
-    return {
-      x: (x - z) * cosA,
-      y: (x + z) * tilt - y
-    };
-  }
-
-  function actualizarTextoEstado(ap) {
-    if (pctMaquetaEl) pctMaquetaEl.textContent = `Apertura: ${Math.round(ap * 100)}%`;
-    if (!estadoPiezaEl) return;
-
-    if (ap < 0.2) {
-      estadoPiezaEl.textContent = 'Sección 1 · Cuerpo plegado cerrado (cartulina gris y azul pizarra)';
-    } else if (ap < 0.52) {
-      estadoPiezaEl.textContent = 'Sección 2 · Expansión de rombos calados y paneles ondulados en S';
-    } else if (ap < 0.85) {
-      estadoPiezaEl.textContent = 'Sección 3 · Despliegue de hojas en papel diamante y discos dorados';
-    } else {
-      estadoPiezaEl.textContent = 'Sección 4 · Maqueta desplegada completa · Paso continuo de luz difusa';
-    }
-  }
-
-  function render() {
-    if (cursorActivo && checkCursorEl && checkCursorEl.checked) {
-      inclinacionVista = lerp(inclinacionVista, lerp(0.26, 0.56, cursorNormY), 0.08);
-    } else {
-      inclinacionVista = lerp(inclinacionVista, 0.40, 0.05);
-    }
-
-    apertura = lerp(apertura, objetivoApertura, 0.085);
-    actualizarTextoEstado(apertura);
-
-    ctx.clearRect(0, 0, width, height);
-    ctx.save();
-
-    const offsetCentradoX = lerp(0, -145, apertura);
-    ctx.translate(width / 2 + offsetCentradoX, height * 0.56);
-    const escala = Math.min(width / 820, height / 470);
-    ctx.scale(escala, escala);
-
-    // 1. Sombra proyectada en la mesa
-    const largoSombra = lerp(130, 520, apertura);
-    const anchoSombra = 190;
-    const s1 = iso(-40, -2, -anchoSombra / 2, inclinacionVista);
-    const s2 = iso(largoSombra, -2, -anchoSombra / 2, inclinacionVista);
-    const s3 = iso(largoSombra, -2, anchoSombra / 2, inclinacionVista);
-    const s4 = iso(-40, -2, anchoSombra / 2, inclinacionVista);
-
-    ctx.fillStyle = `rgba(30, 34, 38, ${lerp(0.22, 0.11, apertura)})`;
-    ctx.beginPath();
-    ctx.moveTo(s1.x, s1.y + 8);
-    ctx.lineTo(s2.x, s2.y + 8);
-    ctx.lineTo(s3.x, s3.y + 8);
-    ctx.lineTo(s4.x, s4.y + 8);
-    ctx.closePath();
-    ctx.fill();
-
-    // 2. Cuerpo estructural en acordeón de rombos (6 tramos)
-    const tramos = 6;
-    const anguloPliegue = lerp(0.24, 1.24, clamp(apertura * 1.25, 0, 1));
-    const lado = 78;
-    const altura = 122;
-
-    let xActual = 0;
-    let zActual = 0;
-
-    for (let i = 0; i < tramos; i++) {
-      const dir = i % 2 === 0 ? 1 : -1;
-      const dx = Math.sin(anguloPliegue / 2) * lado;
-      const dz = dir * Math.cos(anguloPliegue / 2) * lado;
-
-      const xSig = xActual + dx;
-      const zSig = zActual + dz;
-
-      const b1 = iso(xActual, 0, zActual, inclinacionVista);
-      const b2 = iso(xSig, 0, zSig, inclinacionVista);
-      const t2 = iso(xSig, altura, zSig, inclinacionVista);
-      const t1 = iso(xActual, altura, zActual, inclinacionVista);
-
-      let colCara;
-      if (i === 2 || i === 3) {
-        colCara = dir > 0 ? PALETA.azulModulo : PALETA.azulClaro;
-      } else {
-        colCara = dir > 0 ? PALETA.grisOscuro : PALETA.grisMedio;
-      }
-
-      ctx.strokeStyle = `rgba(${PALETA.arista.join(',')}, 0.75)`;
-      ctx.lineWidth = 1.15;
-      ctx.fillStyle = `rgba(${colCara.join(',')}, 0.95)`;
-
-      ctx.beginPath();
-      ctx.moveTo(b1.x, b1.y);
-      ctx.lineTo(b2.x, b2.y);
-      ctx.lineTo(t2.x, t2.y);
-      ctx.lineTo(t1.x, t1.y);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Calado en rombo interno
-      const cx = (xActual + xSig) * 0.5;
-      const cz = (zActual + zSig) * 0.5;
-      const cy = altura * 0.5;
-      const dRomboX = dx * 0.34;
-      const dRomboZ = dz * 0.34;
-      const dRomboY = altura * 0.28;
-
-      const rTop = iso(cx, cy + dRomboY, cz, inclinacionVista);
-      const rRight = iso(cx + dRomboX, cy, cz + dRomboZ, inclinacionVista);
-      const rBot = iso(cx, cy - dRomboY, cz, inclinacionVista);
-      const rLeft = iso(cx - dRomboX, cy, cz - dRomboZ, inclinacionVista);
-
-      ctx.fillStyle = `rgba(245, 242, 232, ${lerp(0.35, 0.82, apertura)})`;
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
-      ctx.lineWidth = 0.8;
-      ctx.beginPath();
-      ctx.moveTo(rTop.x, rTop.y);
-      ctx.lineTo(rRight.x, rRight.y);
-      ctx.lineTo(rBot.x, rBot.y);
-      ctx.lineTo(rLeft.x, rLeft.y);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Pestaña superior en punta de rombo
-      const puntaSup = iso(cx, altura + 22, cz, inclinacionVista);
-      ctx.fillStyle = `rgba(${PALETA.grisClaro.join(',')}, 0.92)`;
-      ctx.strokeStyle = `rgba(${PALETA.arista.join(',')}, 0.68)`;
-      ctx.beginPath();
-      ctx.moveTo(t1.x, t1.y);
-      ctx.lineTo(puntaSup.x, puntaSup.y);
-      ctx.lineTo(t2.x, t2.y);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      xActual = xSig;
-      zActual = zSig;
-    }
-
-    // 3. Paneles ranurados con ondas en S encastradas
-    const despliegueOnda = clamp(mapRange(apertura, 0.22, 0.78, 0, 1), 0, 1);
-    const baseX = xActual;
-    const largoPanel = lerp(24, 175, despliegueOnda);
-    const altoPanel = 108;
-
-    const planosZ = [-38, 0, 38];
-    const coloresPlanos = [PALETA.azulModulo, PALETA.grisClaro, PALETA.azulClaro];
-
-    for (let k = 0; k < planosZ.length; k++) {
-      const zPos = planosZ[k] * lerp(0.35, 1.15, despliegueOnda);
-      const yElev = (k - 1) * 8;
-      const col = coloresPlanos[k];
-
-      ctx.fillStyle = `rgba(${col.join(',')}, ${k === 1 ? 0.86 : 0.92})`;
-      ctx.strokeStyle = `rgba(${PALETA.arista.join(',')}, 0.72)`;
-      ctx.lineWidth = 1.1;
-
-      ctx.beginPath();
-      const bIni = iso(baseX, yElev, zPos, inclinacionVista);
-      const bFin = iso(baseX + largoPanel, yElev, zPos, inclinacionVista);
-      ctx.moveTo(bIni.x, bIni.y);
-      ctx.lineTo(bFin.x, bFin.y);
-
-      const pasos = 18;
-      for (let s = pasos; s >= 0; s--) {
-        const t = s / pasos;
-        const px = baseX + t * largoPanel;
-        const ondaY = altoPanel + Math.sin(t * Math.PI * 3 + k * 0.9) * lerp(4, 16, despliegueOnda);
-        const pt = iso(px, yElev + ondaY, zPos, inclinacionVista);
-        ctx.lineTo(pt.x, pt.y);
-      }
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Ranuras de encastre transversales
-      if (despliegueOnda > 0.2) {
-        ctx.strokeStyle = `rgba(255, 255, 255, ${despliegueOnda * 0.72})`;
-        ctx.lineWidth = 1.3;
-        for (let r = 1; r <= 3; r++) {
-          const rx = baseX + (largoPanel * r) / 4;
-          const rInf = iso(rx, yElev + 16, zPos, inclinacionVista);
-          const rSup = iso(rx, yElev + altoPanel - 14, zPos, inclinacionVista);
-          ctx.beginPath();
-          ctx.moveTo(rInf.x, rInf.y);
-          ctx.lineTo(rSup.x, rSup.y);
-          ctx.stroke();
-        }
-      }
-    }
-
-    // 4. Alas desplegables en papel diamante y discos amarillos/dorados/blancos
-    const aperturaAlas = clamp(mapRange(apertura, 0.52, 1.0, 0, 1), 0, 1);
-    const inicioX = baseX + largoPanel;
-    const numAlas = 3;
-    const anchoAla = lerp(18, 86, aperturaAlas);
-    const altoAla = 114;
-
-    let xCursor = inicioX;
-    let zCursor = 0;
-
-    for (let a = 0; a < numAlas; a++) {
-      const anguloAla = (a % 2 === 0 ? -1 : 1) * lerp(0.08, 0.55, aperturaAlas);
-      const xNext = xCursor + Math.cos(anguloAla) * anchoAla;
-      const zNext = zCursor + Math.sin(anguloAla) * anchoAla;
-
-      const p0 = iso(xCursor, 4, zCursor, inclinacionVista);
-      const p1 = iso(xNext, 4, zNext, inclinacionVista);
-      const p2 = iso(xNext, 4 + altoAla, zNext, inclinacionVista);
-      const p3 = iso(xCursor, 4 + altoAla, zCursor, inclinacionVista);
-
-      ctx.fillStyle = `rgba(${PALETA.diamante.join(',')}, ${lerp(0.45, 0.70, aperturaAlas)})`;
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(p0.x, p0.y);
-      ctx.lineTo(p1.x, p1.y);
-      ctx.lineTo(p2.x, p2.y);
-      ctx.lineTo(p3.x, p3.y);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Discos circulares amarillo ocre, dorado y blanco
-      if (aperturaAlas > 0.08) {
-        const cx = (xCursor + xNext) * 0.5;
-        const cz = (zCursor + zNext) * 0.5;
-        const cy = 4 + altoAla * (a === 1 ? 0.56 : 0.44);
-        const centroDisco = iso(cx, cy, cz, inclinacionVista);
-        const radioBase = lerp(4, 15, aperturaAlas);
-
-        // Halo cálido
-        ctx.fillStyle = `rgba(255, 240, 175, ${aperturaAlas * 0.32})`;
-        ctx.beginPath();
-        ctx.ellipse(centroDisco.x, centroDisco.y, radioBase * 1.4, radioBase * 1.3, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Amarillo ocre
-        ctx.fillStyle = `rgba(${PALETA.amarilloOcre.join(',')}, ${aperturaAlas * 0.92})`;
-        ctx.strokeStyle = `rgba(255, 250, 230, ${aperturaAlas * 0.8})`;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.ellipse(centroDisco.x, centroDisco.y, radioBase * 0.85, radioBase * 0.92, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        // Dorado
-        ctx.fillStyle = `rgba(${PALETA.dorado.join(',')}, ${aperturaAlas * 0.90})`;
-        ctx.beginPath();
-        ctx.ellipse(centroDisco.x + 2, centroDisco.y - 1, radioBase * 0.56, radioBase * 0.60, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Núcleo blanco
-        ctx.fillStyle = `rgba(${PALETA.blancoPuro.join(',')}, ${aperturaAlas * 0.98})`;
-        ctx.beginPath();
-        ctx.ellipse(centroDisco.x + 3, centroDisco.y - 2, radioBase * 0.30, radioBase * 0.32, 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      xCursor = xNext;
-      zCursor = zNext;
-    }
-
-    // 5. Nodo tirador en el extremo derecho
-    const nodo = iso(xCursor + 14, 58, zCursor, inclinacionVista);
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.arc(nodo.x, nodo.y, 8, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(nodo.x + 12, nodo.y);
-    ctx.lineTo(nodo.x + 34, nodo.y);
-    ctx.moveTo(nodo.x + 28, nodo.y - 5);
-    ctx.lineTo(nodo.x + 34, nodo.y);
-    ctx.lineTo(nodo.x + 28, nodo.y + 5);
-    ctx.stroke();
-
-    ctx.restore();
-    requestAnimationFrame(render);
-  }
-
-  requestAnimationFrame(render);
-}
-
-// Funciones matemáticas auxiliares
-function lerp(a, b, t) {
-  return a + (b - a) * t;
-}
-
-function clamp(v, min, max) {
-  return Math.max(min, Math.min(max, v));
-}
-
-function mapRange(v, inMin, inMax, outMin, outMax) {
-  return outMin + ((v - inMin) / (inMax - inMin)) * (outMax - outMin);
-}
-
-function mixColor(c1, c2, t, alpha) {
-  const r = Math.round(lerp(c1[0], c2[0], t));
-  const g = Math.round(lerp(c1[1], c2[1], t));
-  const b = Math.round(lerp(c1[2], c2[2], t));
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-}
+      if
