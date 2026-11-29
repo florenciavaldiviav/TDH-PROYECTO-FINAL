@@ -1,0 +1,184 @@
+:root {
+  --bg-actual: #5a6068;
+  --texto-actual: #f2f3f5;
+  --texto-secundario: rgba(242, 243, 245, 0.78);
+  --borde-suave: rgba(255, 255, 255, 0.18);
+  --superficie-panel: rgba(255, 255, 255, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Alegreya Sans', sans-serif;
+  background-color: var(--bg-actual);
+  color: var(--texto-actual);
+  line-height: 1.7;
+  font-size: 18.5px;
+  min-height: 100vh;
+  transition: color 0.4s ease;
+  overflow-x: hidden;
+}
+
+/* Capa atmosférica que simula difusión sin bordes duros */
+#atmosfera-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(circle at 50% 25%, rgba(255, 255, 255, 0.14), transparent 70%);
+  pointer-events: none;
+}
+
+.contenedor-principal {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 3rem 1.75rem 5rem;
+}
+
+/* Encabezado */
+.encabezado {
+  margin-bottom: 2rem;
+  border-bottom: 1px solid var(--borde-suave);
+  padding-bottom: 1.25rem;
+}
+
+.etiqueta-taller {
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--texto-secundario);
+  margin-bottom: 0.35rem;
+}
+
+.encabezado h1 {
+  font-size: clamp(2rem, 4vw, 2.9rem);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+/* Visor Interactivo */
+.visor-interactivo {
+  background: var(--superficie-panel);
+  border: 1px solid var(--borde-suave);
+  border-radius: 14px;
+  padding: 1.25rem;
+  backdrop-filter: blur(8px);
+  margin-bottom: 3.5rem;
+}
+
+.barra-estado {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.95rem;
+  color: var(--texto-secundario);
+  margin-bottom: 0.75rem;
+  padding: 0 0.25rem;
+}
+
+#canvas-container {
+  width: 100%;
+  height: 450px;
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: grab;
+  position: relative;
+}
+
+#canvas-container:active {
+  cursor: grabbing;
+}
+
+/* Controles de despliegue */
+.controles-despliegue {
+  margin-top: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.instruccion-uso {
+  font-size: 0.92rem;
+  color: var(--texto-secundario);
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--borde-suave);
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: currentColor;
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+.botones-momentos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.botones-momentos button {
+  font-family: 'Alegreya Sans', sans-serif;
+  font-size: 0.92rem;
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--borde-suave);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.botones-momentos button:hover,
+.botones-momentos button.activo {
+  background: var(--borde-suave);
+  font-weight: 500;
+}
+
+/* Contenido Editorial (columna única centrada para lectura limpia) */
+.contenido-editorial {
+  max-width: 74ch;
+}
+
+.columna-fundamento h2 {
+  font-size: 1.5rem;
+  font-weight: 500;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--borde-suave);
+  padding-bottom: 0.45rem;
+}
+
+.columna-fundamento p {
+  margin-bottom: 1.25rem;
+  text-align: left;
+  font-weight: 400;
+}
+
+@media (max-width: 720px) {
+  #canvas-container {
+    height: 360px;
+  }
+}
