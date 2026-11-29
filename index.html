@@ -4,17 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Umbral de luz difusa: materia continua</title>
-  <!-- Tipografía Alegreya Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <!-- Librería p5.js -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
 </head>
 <body>
 
-  <!-- Capa atmosférica de luz difusa -->
   <div id="atmosfera-fondo"></div>
 
   <main class="contenedor-principal">
@@ -25,20 +22,18 @@
       <h1>Umbral de luz difusa: materia continua</h1>
     </header>
 
-    <!-- Módulo Interactivo Central (Esquema Desplegable) -->
-    <section class="visor-interactivo" aria-label="Esquema interactivo de despliegue">
+    <!-- Módulo 1: Esquema Atmosférico y Gradación Lumínica -->
+    <section class="visor-interactivo" aria-label="Esquema atmosférico de gradación lumínica">
       <div class="barra-estado">
         <span id="nombre-momento">I. Cielo cubierto · Masa gris atmosférica</span>
         <span id="porcentaje-despliegue">0% desplegado</span>
       </div>
 
-      <!-- Contenedor donde p5.js dibuja el esquema articulado -->
-      <div id="canvas-container" title="Arrastra horizontalmente o usa el control inferior para desplegar la estructura"></div>
+      <div id="canvas-container" title="Arrastra horizontalmente o usa el control inferior para desplegar la atmósfera"></div>
 
-      <!-- Controles de manipulación -->
       <div class="controles-despliegue">
         <label for="slider-despliegue" class="instruccion-uso">
-          Arrastra sobre el esquema o desliza para manipular el despliegue:
+          Arrastra sobre el esquema o desliza para recorrer la gradación de luz:
         </label>
         <input type="range" id="slider-despliegue" min="0" max="100" value="0" step="0.5">
         
@@ -66,6 +61,34 @@
 
         <p>Así, en el umbral entre tierra, agua y cielo, la luz acompaña, suaviza y une. Frente a la gravedad del cielo cubierto y la opacidad del mar, la arena se abre como el lugar donde la claridad se acumula y se hace visible. La mirada se detiene en lo mínimo: un brillo apenas perceptible sobre la arena mojada, un gris que cambia de temperatura, una claridad que se extiende sin origen. Lo observado es una materia continua, hecha de agua, humedad, grano y luz difusa, donde cada elemento parece derivar del anterior y ninguno se impone sobre los demás.</p>
       </article>
+    </section>
+
+    <!-- Módulo 2: Despliegue Estructural Isométrico de la Maqueta -->
+    <section class="visor-maqueta-seccion" aria-label="Despliegue interactivo de la maqueta física">
+      <div class="encabezado-seccion-maqueta">
+        <h2>Despliegue constructivo de la maqueta</h2>
+        <p>Desplaza el cursor horizontalmente sobre la maqueta (o arrastra) para abrir cada sección articulada: pliegues modulares en rombo, paneles ondulados encastrados y alas luminosas de papel diamante.</p>
+      </div>
+
+      <div class="visor-interactivo visor-estructural">
+        <div class="barra-estado">
+          <span id="estado-pieza-maqueta">Sección 1 · Cuerpo plegado cerrado (cartulina gris)</span>
+          <span id="porcentaje-maqueta">Apertura: 0%</span>
+        </div>
+
+        <div id="canvas-maqueta-container" title="Mueve el cursor de izquierda a derecha sobre la maqueta para desplegar sus piezas"></div>
+
+        <div class="controles-despliegue">
+          <div class="fila-control-maqueta">
+            <label for="slider-maqueta" class="instruccion-uso">Control manual de apertura:</label>
+            <label class="toggle-cursor">
+              <input type="checkbox" id="modo-cursor-maqueta" checked>
+              <span>Desplegar siguiendo el cursor</span>
+            </label>
+          </div>
+          <input type="range" id="slider-maqueta" min="0" max="100" value="0" step="0.5">
+        </div>
+      </div>
     </section>
 
   </main>
