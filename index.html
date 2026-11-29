@@ -809,4 +809,153 @@
       function dibujarSeccion6_TramaDorada(ctx, w, h, mostrarPestana) {
         if (mostrarPestana) {
           ctx.fillStyle = '#f5f2e6';
-          ctx.strokeStyle = 'rgba(130,
+          ctx.strokeStyle = 'rgba(130, 125, 110, 0.5)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(0, h / 2, 12, 0, Math.PI);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        dibujarMarcoBandeja(ctx, w, h, '#f3d44c', '#ffffff');
+        const pad = 6, iw = w - pad * 2, ih = h - pad * 2;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(-iw / 2, -ih / 2, iw, ih);
+        ctx.clip();
+
+        const cols = [-0.36, -0.18, 0, 0.18, 0.36];
+        const filas = [-0.32, -0.10, 0.12, 0.34];
+        const colores = ['#c9a024', '#f7d52a', '#b38b19', '#f6f2e2', '#e8b91e', '#9c7814'];
+        filas.forEach((fy, rIdx) => {
+          cols.forEach((cx, cIdx) => {
+            const idx = (rIdx * 3 + cIdx * 2 + 1) % colores.length;
+            const esDorado = idx === 0 || idx === 2 || idx === 5;
+            const rot = ((rIdx + cIdx) % 2 === 0 ? 0.15 : Math.PI / 2 - 0.15);
+            dibujarModuloDobleCirculo(ctx, cx * iw, fy * ih, Math.min(iw, ih) * 0.12, rot, colores[idx], esDorado);
+          });
+        });
+        ctx.restore();
+      }
+
+      function render() {
+        apertura = lerp(apertura, objetivoApertura, 0.085);
+        pctMaquetaEl.textContent = `Apertura: ${Math.round(apertura * 100)}%`;
+
+        if (apertura < 0.08) {
+          estadoPiezaEl.textContent = 'Estado cerrado · Arriba: Sec. 1 (Ondas diamante) · Abajo: Sec. 6 (Trama dorada)';
+        } else if (apertura < 0.50) {
+          estadoPiezaEl.textContent = '1er despliegue (arriba) · Abriendo Sec. 1 y Sec. 2 (rombos grises) sobre Sec. 3 (rombos azules)';
+        } else if (apertura < 0.92) {
+          estadoPiezaEl.textContent = '2do despliegue (abajo) · Abriendo Sec. 5 y Sec. 6 (trama dorada) sobre Sec. 4 (base oscura)';
+        } else {
+          estadoPiezaEl.textContent = 'Despliegue completo · Las 6 bandejas alineadas verticalmente';
+        }
+
+        ctx.clearRect(0, 0, width, height);
+        ctx.save();
+
+        const fase1 = clamp(apertura / 0.5, 0, 1);
+        const fase2 = clamp((apertura - 0.5) / 0.5, 0, 1);
+
+        const anguloSup = Math.PI * (1 - fase1);
+        const anguloInf = Math.PI * (1 - fase2);
+
+        const cosSup = Math.cos(anguloSup);
+        const sinSup = Math.sin(anguloSup);
+        const cosInf = Math.cos(anguloInf);
+        const sinInf = Math.sin(anguloInf);
+
+        const altoBandeja = Math.min((height - 48) / 6.1, 102);
+        const anchoBandeja = altoBandeja * 1.48;
+        const pasoY = altoBandeja + 2.5;
+
+        ctx.translate(width / 2, height * 0.50);
+
+        const ySec3 = -pasoY * 0.5;
+        const ySec4 = pasoY * 0.5;
+
+        // Bandejas centrales base (Sec. 3 y Sec. 4)
+        ctx.save();
+        ctx.translate(0, ySec3);
+        dibujarSeccion3_RombosAzules(ctx, anchoBandeja, altoBandeja);
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(0, ySec4);
+        dibujarSeccion4_BaseOscura(ctx, anchoBandeja, altoBandeja);
+        ctx.restore();
+
+        // Bloque inferior (Sec. 5 y Sec. 6)
+        ctx.save();
+        ctx.translate(0, ySec4 + altoBandeja / 2);
+        ctx.scale(1 + sinInf * 0.08, cosInf);
+        if (cosInf < 0) {
+          ctx.save();
+          ctx.translate(0, pasoY * 0.5);
+          ctx.scale(1, -1);
+          dibujarSeccion6_TramaDorada(ctx, anchoBandeja, altoBandeja, true);
+          ctx.restore();
+        } else {
+          ctx.save();
+          ctx.translate(0, pasoY * 0.5);
+          dibujarSeccion5_TramaClara(ctx, anchoBandeja, altoBandeja);
+          ctx.restore();
+          ctx.save();
+          ctx.translate(0, pasoY * 1.5);
+          dibujarSeccion6_TramaDorada(ctx, anchoBandeja, altoBandeja, true);
+          ctx.restore();
+        }
+        ctx.restore();
+
+        // Bloque superior (Sec. 2 y Sec. 1)
+        ctx.save();
+        ctx.translate(0, ySec3 - altoBandeja / 2);
+        ctx.scale(1 + sinSup * 0.08, cosSup);
+        if (cosSup < 0) {
+          ctx.save();
+          ctx.translate(0, -pasoY * 0.5);
+          ctx.scale(1, -1);
+          dibujarSeccion1_Ondas(ctx, anchoBandeja, altoBandeja, true);
+          ctx.restore();
+        } else {
+          ctx.save();
+          ctx.translate(0, -pasoY * 0.5);
+          dibujarSeccion2_RombosGrises(ctx, anchoBandeja, altoBandeja);
+          ctx.restore();
+          ctx.save();
+          ctx.translate(0, -pasoY * 1.5);
+          dibujarSeccion1_Ondas(ctx, anchoBandeja, altoBandeja, true);
+          ctx.restore();
+        }
+        ctx.restore();
+
+        // Etiquetas laterales
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+        ctx.font = '12.5px "Alegreya Sans", sans-serif';
+        ctx.textAlign = 'left';
+        const xEtiqueta = anchoBandeja * 0.56;
+
+        if (fase1 > 0.72) {
+          ctx.fillText('1 · Ondas diamante', xEtiqueta, ySec3 - pasoY * 2 + 4);
+          ctx.fillText('2 · Rombos grises', xEtiqueta, ySec3 - pasoY + 4);
+        } else if (fase1 < 0.25) {
+          ctx.fillText('1 · Ondas diamante (cerrada)', xEtiqueta, ySec3 + 4);
+        }
+        if (fase1 > 0.35) ctx.fillText('3 · Rombos azules', xEtiqueta, ySec3 + 4);
+        if (fase2 > 0.35) ctx.fillText('4 · Rombos base oscura', xEtiqueta, ySec4 + 4);
+        if (fase2 > 0.72) {
+          ctx.fillText('5 · Trama clara', xEtiqueta, ySec4 + pasoY + 4);
+          ctx.fillText('6 · Trama dorada', xEtiqueta, ySec4 + pasoY * 2 + 4);
+        } else if (fase2 < 0.25) {
+          ctx.fillText('6 · Trama dorada (cerrada)', xEtiqueta, ySec4 + 4);
+        }
+
+        ctx.restore();
+        requestAnimationFrame(render);
+      }
+      requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>
